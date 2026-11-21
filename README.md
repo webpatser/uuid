@@ -8,6 +8,10 @@ A pure PHP library to generate and validate universally unique identifiers (UUID
 
 **Requirements:** PHP ^8.6 (no extensions required)
 
+## PHP version policy
+
+This package supports only the latest stable PHP release. When a new PHP version is released, the next release of this package requires it and support for the previous PHP version ends. Currently: PHP 8.6.
+
 ## Installation
 
 ```bash
