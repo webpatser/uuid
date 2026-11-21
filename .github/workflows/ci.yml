@@ -28,7 +28,7 @@ jobs:
         run: composer install --no-progress --no-interaction --prefer-dist
 
       - name: Audit dependencies for known vulnerabilities
-        run: composer audit --no-dev
+        run: composer audit
 
       - name: Run tests
         run: ./vendor/bin/pest

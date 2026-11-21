@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - CI now runs on PHP 8.6
+- CI dependency audit now runs `composer audit` without `--no-dev`, since the library has no runtime dependencies and `--no-dev` made the step fail with "No installed packages found"
 - Dev dependency `pestphp/pest` raised to `^5.0` (Pest 4 does not install on PHP 8.6)
 - Reviewed `src/` for PHP 8.6 language features (`clamp()`, partial function application, first-class callables): the library has no min/max clamping or closures, so no source changes were needed and the public API is unchanged
 
