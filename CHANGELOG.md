@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] - 2026-11-21
+
+### Breaking Changes
+- PHP requirement raised to `^8.6`; PHP 8.5 is no longer supported
+
+### Changed
+- CI now runs on PHP 8.6
+- Dev dependency `pestphp/pest` raised to `^5.0` (Pest 4 does not install on PHP 8.6)
+- Reviewed `src/` for PHP 8.6 language features (`clamp()`, partial function application, first-class callables): the library has no min/max clamping or closures, so no source changes were needed and the public API is unchanged
+
 ## [2.0.1] - 2026-07-02
 
 ### Security

@@ -6,7 +6,7 @@
 
 A pure PHP library to generate and validate universally unique identifiers (UUIDs) according to RFC 4122 and RFC 9562 standards. Supports UUID versions 1, 3, 4, 5, 6, 7, and 8.
 
-**Requirements:** PHP ^8.5 (no extensions required)
+**Requirements:** PHP ^8.6 (no extensions required)
 
 ## Installation
 
@@ -107,7 +107,7 @@ Uuid::NS_X500;  // 6ba7b814-9dad-11d1-80b4-00c04fd430c8
 - SQL Server GUID byte-order conversion
 - Monotonic V7 UUIDs with 12-bit sub-millisecond sequence
 - `#[\NoDiscard]` attribute on all factory and query methods
-- `array_first()` PHP 8.5 native function
+- `array_first()` native function (PHP 8.6 only, no polyfills)
 - `Random\Randomizer` for cryptographic random bytes
 - `readonly` properties for immutability
 - `match` expressions for efficient dispatching
