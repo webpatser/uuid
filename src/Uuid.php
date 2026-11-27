@@ -140,20 +140,10 @@ class Uuid
          * Using microtime(true) for Unix epoch-based timestamp calculation.
          */
         $unixTimestamp = microtime(true);
-        $time = $unixTimestamp * 10000000 + static::INTERVAL;
+        $time = (int) ($unixTimestamp * 10000000 + static::INTERVAL);
 
-        // Convert to a string representation
-        $time = sprintf('%F', $time);
-
-        // strip decimal point
-        preg_match("/^\d+/", $time, $time);
-
-        // And now to a 64-bit binary representation
-        $time = base_convert(array_first($time), 10, 16);
-        $time = pack('H*', str_pad($time, 16, '0', STR_PAD_LEFT));
-
-        // Reorder bytes to their proper locations in the UUID
-        $uuid = $time[4].$time[5].$time[6].$time[7].$time[2].$time[3].$time[0].$time[1];
+        // time_low(4) + time_mid(2) + time_high(2), each big-endian
+        $uuid = pack('Nnn', $time, $time >> 32, $time >> 48);
 
         // Generate a random clock sequence
         $uuid .= static::randomBytes(2);
@@ -308,23 +298,10 @@ class Uuid
     protected static function mintTimeV6(?string $node = null): string
     {
         // Get time since Gregorian calendar reform in 100ns intervals (same as V1)
-        $time = microtime(true) * 10000000 + static::INTERVAL;
+        $time = (int) (microtime(true) * 10000000 + static::INTERVAL);
 
-        // Convert to a string representation
-        $time = sprintf('%F', $time);
-
-        // Strip decimal point
-        preg_match("/^\d+/", $time, $time);
-
-        // And now to a 64-bit binary representation
-        $time = base_convert(array_first($time), 10, 16);
-        $time = pack('H*', str_pad($time, 16, '0', STR_PAD_LEFT));
-
-        // For V6: Reorder timestamp bytes for better sorting
-        // V1 format: time_low(4) + time_mid(2) + time_high(2)
-        // V6 format: time_high(4) + time_mid(2) + time_low(2) (most significant first)
-        // Reorder: [4,5,6,7] + [2,3] + [0,1]  ->  [0,1,2,3] + [4,5] + [6,7]
-        $uuid = $time[4].$time[5].$time[6].$time[7].$time[2].$time[3].$time[0].$time[1];
+        // Same byte layout as V1: time_low(4) + time_mid(2) + time_high(2), each big-endian
+        $uuid = pack('Nnn', $time, $time >> 32, $time >> 48);
 
         // Generate a random clock sequence
         $uuid .= static::randomBytes(2);
@@ -421,6 +398,7 @@ class Uuid
         };
     }
 
+    #[\Override]
     public function __toString(): string
     {
         return $this->string;

@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.1] - 2026-11-27
+
+### Changed
+- `__toString()` carries `#[\Override]` (it implements the implicit `Stringable` interface)
+- V1 and V6 timestamps are packed straight from the integer with `pack('Nnn')` instead of a decimal string, hex conversion and manual byte shuffle; output is byte-identical
+
 ## [3.0.0] - 2026-11-21
 
 ### Breaking Changes
