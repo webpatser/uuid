@@ -29,7 +29,7 @@ $uuid7 = Uuid::v7();                                    // Time-ordered (recomme
 $uuid1 = Uuid::generate(1);                             // Time-based with MAC address
 $uuid3 = Uuid::generate(3, 'example.com', Uuid::NS_DNS); // Name-based (MD5)
 $uuid5 = Uuid::generate(5, 'example.com', Uuid::NS_DNS); // Name-based (SHA-1)
-$uuid6 = Uuid::generate(6);                             // Reordered time-based
+$uuid6 = Uuid::generate(6);                             // Reordered time-based (RFC 9562, time-ordered)
 $uuid8 = Uuid::generate(8);                             // Custom/vendor-specific
 
 echo (string) $uuid4; // e.g., "550e8400-e29b-41d4-a716-446655440000"

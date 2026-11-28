@@ -327,6 +327,77 @@ describe('version 6', function () {
         expect(Uuid::validate($uuid))->toBeTrue()
             ->and((string) $uuid)->toMatch('~' . Uuid::VALID_UUID_REGEX . '~');
     });
+
+    test('decodes the RFC 9562 Appendix A.5 test vector', function () {
+        // RFC 9562 Appendix A: timestamp 0x1EC9414C232AB00 (Tuesday, February 22, 2022 2:22:22.00 PM GMT-05:00),
+        // clock sequence 0x33C8, node 0x9F6BDECED846
+        $uuid = Uuid::import('1EC9414C-232A-6B00-B3C8-9F6BDECED846');
+        $fields = unpack('Nhigh/nmid/nlow/nclockseq', $uuid->bytes);
+
+        expect($uuid->version)->toBe(6)
+            ->and($uuid->variant)->toBe(1)
+            ->and($fields['high'])->toBe(0x1EC9414C)
+            ->and($fields['mid'])->toBe(0x232A)
+            ->and($fields['low'] & 0x0FFF)->toBe(0xB00)
+            ->and($fields['clockseq'] & 0x3FFF)->toBe(0x33C8)
+            ->and(($fields['high'] << 28) | ($fields['mid'] << 12) | ($fields['low'] & 0x0FFF))->toBe(0x1EC9414C232AB00)
+            ->and($uuid->node)->toBe('9f6bdeced846')
+            ->and($uuid->time)->toBe(1645557742.0);
+    });
+
+    test('V6 stores the timestamp most significant bits first', function () {
+        $before = (int) (microtime(true) * 10000000 + Uuid::INTERVAL);
+        $uuid = Uuid::generate(6);
+        $after = (int) (microtime(true) * 10000000 + Uuid::INTERVAL);
+
+        $timeHigh = unpack('N', $uuid->bytes)[1];
+
+        expect($timeHigh)->toBeGreaterThanOrEqual($before >> 28)
+            ->and($timeHigh)->toBeLessThanOrEqual($after >> 28)
+            ->and(ord($uuid->bytes[6]) >> 4)->toBe(6)
+            ->and(ord($uuid->bytes[8]) & 0xC0)->toBe(0x80);
+    });
+
+    test('V6 UUIDs at increasing timestamps sort as strings', function () {
+        $uuids = [];
+        $previousTime = null;
+
+        for ($i = 0; $i < 20; $i++) {
+            // Wait for a new 100ns tick so every UUID carries a distinct timestamp
+            do {
+                $uuid = Uuid::generate(6);
+            } while ($previousTime !== null && $uuid->time <= $previousTime);
+
+            $previousTime = $uuid->time;
+            $uuids[] = (string) $uuid;
+        }
+
+        $sorted = $uuids;
+        sort($sorted, SORT_STRING);
+
+        expect($uuids)->toBe($sorted)
+            ->and(array_unique($uuids))->toHaveCount(20);
+    });
+});
+
+describe('version 1 layout', function () {
+    test('V1 keeps time_low first and time_high in the third field', function () {
+        $before = (int) (microtime(true) * 10000000 + Uuid::INTERVAL);
+        $uuid = Uuid::generate(1, '00:11:22:33:44:55');
+        $after = (int) (microtime(true) * 10000000 + Uuid::INTERVAL);
+
+        $fields = unpack('Nlow/nmid/nhigh', $uuid->bytes);
+
+        expect($uuid->version)->toBe(1)
+            ->and($uuid->variant)->toBe(1)
+            ->and($fields['high'] & 0x0FFF)->toBeGreaterThanOrEqual($before >> 48)
+            ->and($fields['high'] & 0x0FFF)->toBeLessThanOrEqual($after >> 48)
+            ->and($fields['mid'])->toBeGreaterThanOrEqual(($before >> 32) & 0xFFFF)
+            ->and($fields['mid'])->toBeLessThanOrEqual(($after >> 32) & 0xFFFF)
+            ->and($uuid->node)->toBe('001122334455')
+            ->and($uuid->time)->toBeGreaterThanOrEqual(($before - Uuid::INTERVAL) / 10000000 - 1)
+            ->and($uuid->time)->toBeLessThanOrEqual(($after - Uuid::INTERVAL) / 10000000 + 1);
+    });
 });
 
 describe('version 8', function () {

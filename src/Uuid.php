@@ -300,8 +300,9 @@ class Uuid
         // Get time since Gregorian calendar reform in 100ns intervals (same as V1)
         $time = (int) (microtime(true) * 10000000 + static::INTERVAL);
 
-        // Same byte layout as V1: time_low(4) + time_mid(2) + time_high(2), each big-endian
-        $uuid = pack('Nnn', $time, $time >> 32, $time >> 48);
+        // RFC 9562 section 5.6: the 60-bit timestamp most significant bits first, so values sort by time.
+        // time_high(4) = bits 59..28, time_mid(2) = bits 27..12, then ver(4 bits) + time_low(12 bits) = bits 11..0
+        $uuid = pack('Nnn', $time >> 28, $time >> 12, $time & 0x0FFF);
 
         // Generate a random clock sequence
         $uuid .= static::randomBytes(2);
@@ -420,16 +421,12 @@ class Uuid
 
     private function extractTimeV6(): float
     {
-        // For V6: reorder back to standard timestamp format
-        // V6 format: time_high(4) + time_mid(2) + time_low(2)
-        // Reorder back: [0,1,2,3] + [4,5] + [6,7] -> [6,7] + [4,5] + [0,1,2,3]
-        $time = bin2hex($this->bytes[6].$this->bytes[7].$this->bytes[4].$this->bytes[5].
-            $this->bytes[0].$this->bytes[1].$this->bytes[2].$this->bytes[3]);
-        // Clear version flag
-        $time[0] = '0';
+        // RFC 9562 section 5.6: time_high(32) + time_mid(16) + ver(4) + time_low(12)
+        $fields = unpack('Nhigh/nmid/nlow', $this->bytes);
+        $time = ($fields['high'] << 28) | ($fields['mid'] << 12) | ($fields['low'] & 0x0FFF);
 
         // Do some reverse arithmetic to get a Unix timestamp
-        return (hexdec($time) - static::INTERVAL) / 10000000;
+        return ($time - static::INTERVAL) / 10000000;
     }
 
     private function extractTimeV7(): float
